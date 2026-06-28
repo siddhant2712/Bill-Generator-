@@ -72,6 +72,12 @@
       padding: 20px;
     }
 
+    @media (max-width: 640px) {
+      body {
+        padding: 12px;
+      }
+    }
+
     /* TYPOGRAPHY */
     h1, h2, h3, h4 {
       font-family: var(--font-display);
@@ -470,6 +476,22 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    @media (max-width: 1023px) {
+      .preview-sticky-wrapper {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        opacity: 0;
+        pointer-events: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .input-field {
+        font-size: 16px; /* Prevents auto-zoom on focus in iOS Safari */
+      }
     }
 
     .preview-outer {
