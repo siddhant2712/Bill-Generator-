@@ -22,19 +22,28 @@
     :root {
       --primary: #F5A623;
       --primary-rgb: 245, 166, 35;
-      --primary-hover: #e09216;
-      --bg: #F5F5F7;
-      --card-bg: rgba(255, 255, 255, 0.85);
-      --card-border: rgba(0, 0, 0, 0.08);
-      --text: #1d1d1f;
-      --text-secondary: #86868b;
-      --border-color: #e5e5ea;
+      --primary-hover: #FFA726;
+      
+      /* Dark Theme Pallete (Non-white) */
+      --bg: #0B0F19; /* Midnight Blue/Black */
+      --card-bg: rgba(22, 30, 49, 0.75); /* Deep slate navy frosted */
+      --card-border: rgba(255, 255, 255, 0.07);
+      --text: #F8FAFC; /* Slate-50 */
+      --text-secondary: #94A3B8; /* Slate-400 */
+      --border-color: rgba(255, 255, 255, 0.08);
+      --input-bg: #111827; /* Dark slate input */
       --success: #34c759;
       --danger: #ff3b30;
       
-      --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
-      --shadow-md: 0 10px 30px rgba(0,0,0,0.06);
-      --shadow-lg: 0 20px 40px rgba(0,0,0,0.12);
+      --shadow-sm: 0 4px 12px rgba(0,0,0,0.15);
+      --shadow-md: 0 20px 40px rgba(0,0,0,0.3);
+      --shadow-lg: 0 30px 60px rgba(0,0,0,0.45);
+      
+      /* PDF / Preview ivory document stylesheet constants */
+      --pdf-bg: #FCFBF7; 
+      --pdf-text: #1C1C1E;
+      --pdf-text-sec: #636366;
+      --pdf-border: rgba(28, 28, 30, 0.08);
       
       --radius: 16px;
       --radius-sm: 10px;
@@ -145,14 +154,14 @@
     }
 
     .btn-secondary {
-      background-color: white;
+      background-color: rgba(255, 255, 255, 0.04);
       color: var(--text);
-      border: 1px solid var(--border-color);
+      border: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .btn-secondary:hover {
-      background-color: #fafafa;
-      border-color: #c7c7cc;
+      background-color: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.2);
     }
 
     .btn-danger {
@@ -227,9 +236,13 @@
     }
 
     .tab-btn.active {
-      background: white;
+      background: #1F2937;
+      color: var(--primary);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+    }
+    
+    .tab-btn:hover:not(.active) {
       color: var(--text);
-      box-shadow: 0 3px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.02);
     }
 
     /* FORM GROUPS & iOS INPUTS */
@@ -277,7 +290,7 @@
       padding: 12px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--border-color);
-      background-color: white;
+      background-color: var(--input-bg);
       color: var(--text);
       outline: none;
       transition: all 0.2s ease;
@@ -471,8 +484,8 @@
     .invoice-sheet {
       width: 794px; /* standard A4 ratio in pixels */
       height: 1123px;
-      background-color: white;
-      color: #333333;
+      background-color: var(--pdf-bg);
+      color: var(--pdf-text);
       padding: 50px;
       box-sizing: border-box;
       display: flex;
@@ -490,7 +503,7 @@
     @media (max-width: 840px) {
       .preview-outer {
         padding: 10px;
-        background: #e8e8ed;
+        background: var(--bg);
         display: flex;
         justify-content: flex-start;
       }
@@ -699,13 +712,31 @@
     }
 
     .inv-terms {
-      font-size: calc(var(--pdf-body-size) - 3px);
-      color: #86868b;
-      line-height: 1.4;
-      border-top: 1px dashed #e5e5ea;
-      padding-top: 8px;
-      margin-top: 12px;
-      font-style: italic;
+      font-size: calc(var(--pdf-body-size) - 3.5px);
+      color: var(--pdf-text-sec);
+      line-height: 1.35;
+      border-top: 1px dashed var(--pdf-border);
+      padding-top: 6px;
+      margin-top: 10px;
+    }
+
+    .inv-terms-title {
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: calc(var(--pdf-body-size) - 3.5px);
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
+      color: var(--pdf-text);
+    }
+
+    .inv-terms-list {
+      margin: 0;
+      padding-left: 14px;
+      list-style-type: decimal;
+    }
+
+    .inv-terms-list li {
+      margin-bottom: 2px;
     }
 
     /* PREVIEW FOOTER */
@@ -755,7 +786,9 @@
     }
 
     .modal-card {
-      background: white;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
       border-radius: var(--radius);
       box-shadow: var(--shadow-lg);
       width: 90%;
@@ -803,7 +836,7 @@
     .preview-modal-body {
       flex: 1;
       overflow-y: auto;
-      background: #e8e8ed;
+      background: var(--bg);
       padding: 20px;
       display: flex;
       justify-content: center;
@@ -815,7 +848,7 @@
       display: flex;
       justify-content: flex-end;
       gap: 12px;
-      background: white;
+      background: var(--input-bg);
     }
 
     /* SCALING ON SCREEN TO FIT WIDGETS */
@@ -1154,7 +1187,12 @@
             </div>
 
             <!-- Terms & Conditions Section -->
-            <div class="inv-terms" id="prev-terms"></div>
+            <div class="inv-terms" id="prev-terms">
+              <div class="inv-terms-title">Terms & Conditions</div>
+              <ol class="inv-terms-list" id="prev-terms-list">
+                <!-- Dynamically populated -->
+              </ol>
+            </div>
 
             <!-- Signatures Section -->
             <div class="inv-signatures">
@@ -1330,7 +1368,7 @@
     const prevCgst = document.getElementById('prev-cgst');
     const prevSgst = document.getElementById('prev-sgst');
     const prevTotal = document.getElementById('prev-total');
-    const prevTerms = document.getElementById('prev-terms');
+    const prevTermsList = document.getElementById('prev-terms-list');
 
     // Preview Groups (to hide/show based on active category)
     const prevPhoneGroup = document.getElementById('prev-phone-group');
@@ -1809,13 +1847,33 @@
       prevTotal.textContent = formatCurrency(total);
 
       // 5. Auto Generate Terms & Conditions
+      let termsHtml = '';
       if (activeTab === 'party') {
-        prevTerms.innerHTML = `<strong>T&C:</strong> 1. 50% non-refundable advance required to confirm booking. 2. Damage to banquet properties is billable. 3. Disputes subject to Ballia jurisdiction.`;
+        termsHtml = `
+          <li>50% non-refundable advance required to confirm booking.</li>
+          <li>Cancellation within 7 days of event attracts 100% cancellation fee.</li>
+          <li>Damage to banquet hall, decorations, or hotel properties is fully billable.</li>
+          <li>Outside food, liquor, and DJ services are strictly prohibited.</li>
+          <li>All disputes are subject to Ballia jurisdiction only.</li>
+        `;
       } else if (activeTab === 'room') {
-        prevTerms.innerHTML = `<strong>T&C:</strong> 1. Standard Check-In: 12:00 PM, Check-Out: 11:00 AM. 2. Please submit a valid photo ID upon check-in. 3. Disputes subject to Ballia jurisdiction.`;
+        termsHtml = `
+          <li>Standard Check-In time: 12:00 PM; Check-Out time: 11:00 AM.</li>
+          <li>A valid government photo ID is mandatory for all checking-in guests.</li>
+          <li>Visitors are not allowed in guest rooms after 10:00 PM.</li>
+          <li>Room service charges are subject to 5% service tax extra.</li>
+          <li>All disputes are subject to Ballia jurisdiction only.</li>
+        `;
       } else if (activeTab === 'food') {
-        prevTerms.innerHTML = `<strong>T&C:</strong> 1. Food items once served cannot be returned or exchanged. 2. Please check your bill totals before leaving. 3. Disputes subject to Ballia jurisdiction.`;
+        termsHtml = `
+          <li>Food items once served cannot be returned, cancelled, or exchanged.</li>
+          <li>Please inspect your bill details and cash change before leaving.</li>
+          <li>Standalone table dining is limited to 90 minutes during peak hours.</li>
+          <li>Any complaints regarding food quality must be reported immediately.</li>
+          <li>All disputes are subject to Ballia jurisdiction only.</li>
+        `;
       }
+      prevTermsList.innerHTML = termsHtml;
     }
 
     // PDF RENDER EXPORTER
