@@ -1,0 +1,1960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mirchi Hotel - GST Invoice Generator</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- jsPDF & html2canvas CDNs -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    /* CSS CUSTOM PROPERTIES (DESIGN SYSTEM) */
+    :root {
+      --primary: #F5A623;
+      --primary-rgb: 245, 166, 35;
+      --primary-hover: #e09216;
+      --bg: #F5F5F7;
+      --card-bg: rgba(255, 255, 255, 0.85);
+      --card-border: rgba(0, 0, 0, 0.08);
+      --text: #1d1d1f;
+      --text-secondary: #86868b;
+      --border-color: #e5e5ea;
+      --success: #34c759;
+      --danger: #ff3b30;
+      
+      --shadow-sm: 0 2px 8px rgba(0,0,0,0.04);
+      --shadow-md: 0 10px 30px rgba(0,0,0,0.06);
+      --shadow-lg: 0 20px 40px rgba(0,0,0,0.12);
+      
+      --radius: 16px;
+      --radius-sm: 10px;
+      --font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+      --font-display: 'Outfit', sans-serif;
+      
+      /* PDF CSS Variables (live updated via style panel) */
+      --pdf-header-size: 28px;
+      --pdf-body-size: 13px;
+      --pdf-line-spacing: 1.5;
+      --pdf-table-size: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      padding: 20px;
+    }
+
+    /* TYPOGRAPHY */
+    h1, h2, h3, h4 {
+      font-family: var(--font-display);
+      font-weight: 600;
+    }
+
+    /* LAYOUT CONTAINER */
+    .app-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 5px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--primary), #ff7b00);
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(var(--primary-rgb), 0.3);
+    }
+
+    .brand-title {
+      font-size: 24px;
+      color: var(--text);
+    }
+
+    .brand-title span {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* BUTTONS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-family);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      border: none;
+      outline: none;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: white;
+      box-shadow: 0 4px 14px rgba(var(--primary-rgb), 0.25);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(var(--primary-rgb), 0.35);
+    }
+
+    .btn-secondary {
+      background-color: white;
+      color: var(--text);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover {
+      background-color: #fafafa;
+      border-color: #c7c7cc;
+    }
+
+    .btn-danger {
+      background-color: var(--danger);
+      color: white;
+      box-shadow: 0 4px 12px rgba(255, 59, 48, 0.2);
+    }
+
+    .btn-danger:hover {
+      background-color: #e02d22;
+      box-shadow: 0 6px 16px rgba(255, 59, 48, 0.3);
+    }
+
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      padding: 0;
+    }
+
+    /* MAIN CONTENT SPLIT GRID */
+    .grid-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media (min-width: 1024px) {
+      .grid-container {
+        grid-template-columns: 1.1fr 0.9fr;
+      }
+    }
+
+    /* CARD STYLING */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 24px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    /* TAB CONTROL (iOS STYLE SEGMENTED CONTROL) */
+    .tab-container {
+      background: rgba(0, 0, 0, 0.04);
+      padding: 4px;
+      border-radius: 14px;
+      display: flex;
+      gap: 2px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 11px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-family);
+      font-size: 14px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: white;
+      color: var(--text);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.02);
+    }
+
+    /* FORM GROUPS & iOS INPUTS */
+    .form-section-title {
+      font-size: 16px;
+      color: var(--text);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid.two-cols {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+    }
+
+    .input-field {
+      font-family: var(--font-family);
+      font-size: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: white;
+      color: var(--text);
+      outline: none;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-inset);
+      width: 100%;
+    }
+
+    .input-field:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(var(--primary-rgb), 0.15), var(--shadow-inset);
+    }
+
+    .input-field::placeholder {
+      color: #c7c7cc;
+    }
+
+    /* CUSTOM DUAL DATE INPUT */
+    .date-widget {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .date-widget .input-field {
+      padding-right: 44px;
+    }
+
+    .date-picker-btn {
+      position: absolute;
+      right: 12px;
+      background: transparent;
+      border: none;
+      color: var(--primary);
+      cursor: pointer;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      transition: opacity 0.2s;
+    }
+
+    .date-picker-btn:hover {
+      opacity: 0.8;
+    }
+
+    .hidden-date-picker {
+      position: absolute;
+      width: 0;
+      height: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* DYNAMIC ITEMS PANEL */
+    .dynamic-items-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .dynamic-items-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 16px;
+    }
+
+    .dynamic-items-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      padding: 8px 12px;
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .dynamic-items-table td {
+      padding: 10px 8px;
+      vertical-align: middle;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .row-actions {
+      text-align: center;
+      width: 40px;
+    }
+
+    .btn-delete-row {
+      background: transparent;
+      border: none;
+      color: #ff3b30;
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 6px;
+      transition: background 0.2s;
+    }
+
+    .btn-delete-row:hover {
+      background: rgba(255, 59, 48, 0.1);
+    }
+
+    /* ACCORDION (FORMAT PANEL) */
+    .accordion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 0;
+    }
+
+    .accordion-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-top: 0;
+    }
+
+    .accordion-content.expanded {
+      max-height: 500px;
+      margin-top: 16px;
+    }
+
+    .style-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .slider-input {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 3px;
+      background: #e5e5ea;
+      outline: none;
+    }
+
+    .slider-input::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.15);
+      transition: transform 0.1s ease;
+    }
+
+    .slider-input::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* INVOICE LIVE PREVIEW CONTAINER (A4 SHEET ASPECT) */
+    .preview-sticky-wrapper {
+      position: sticky;
+      top: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .preview-outer {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--card-border);
+    }
+
+    /* Pixel-perfect representation of A4 */
+    .invoice-sheet {
+      width: 794px; /* standard A4 ratio in pixels */
+      height: 1123px;
+      background-color: white;
+      color: #333333;
+      padding: 50px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      font-family: var(--font-family);
+      line-height: var(--pdf-line-spacing);
+      font-size: var(--pdf-body-size);
+      /* Prevent scaling down content layout issues */
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+
+    /* Scaling helper for preview wrapper if screen width is small */
+    @media (max-width: 840px) {
+      .preview-outer {
+        padding: 10px;
+        background: #e8e8ed;
+        display: flex;
+        justify-content: flex-start;
+      }
+    }
+
+    /* PREVIEW CONTENT STYLING */
+    .inv-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .inv-hotel-name {
+      font-family: var(--font-display);
+      font-size: var(--pdf-header-size);
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+
+    .inv-doc-type {
+      font-size: 11px;
+      font-weight: 600;
+      color: #1d1d1f;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      padding: 5px 14px;
+      border-radius: 4px;
+      display: inline-block;
+      margin: 8px 0 12px 0;
+      background-color: #fafafa;
+    }
+
+    .inv-header-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      line-height: 1.6;
+    }
+
+    .inv-meta-dot {
+      color: var(--primary);
+      margin: 0 8px;
+      font-weight: bold;
+    }
+
+    .inv-divider {
+      height: 1px;
+      background-color: #1d1d1f;
+      margin-bottom: 16px;
+      opacity: 0.1;
+    }
+
+    .inv-details-row {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 35px;
+      margin-bottom: 20px;
+    }
+
+    .inv-detail-block {
+      border-left: 2.5px solid var(--primary);
+      padding-left: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .inv-block-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 2px;
+      letter-spacing: 0.8px;
+    }
+
+    .inv-detail-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .inv-detail-item .label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #86868b;
+      letter-spacing: 0.3px;
+      margin-bottom: 1px;
+    }
+
+    .inv-detail-item .value {
+      font-size: var(--pdf-body-size);
+      font-weight: 600;
+      color: #1c1c1e;
+    }
+
+    /* PREVIEW TABLE */
+    .inv-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 18px;
+      font-size: var(--pdf-table-size);
+    }
+
+    .inv-table th {
+      border-top: 1.5px solid #1d1d1f;
+      border-bottom: 1.5px solid #1d1d1f;
+      padding: 8px 8px;
+      text-align: left;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 9.5px;
+      letter-spacing: 0.5px;
+      color: #1d1d1f;
+      background: #fafafa;
+    }
+
+    .inv-table th:last-child, .inv-table td:last-child {
+      text-align: right;
+    }
+
+    .inv-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #e5e5ea;
+      color: #333333;
+    }
+
+    /* PREVIEW CALCULATIONS BLOCK */
+    .inv-summary-wrapper {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 24px;
+      margin-top: auto; /* Push down to footer if page has space */
+    }
+
+    .inv-summary-table {
+      width: 320px;
+      border-collapse: collapse;
+    }
+
+    .inv-summary-table td {
+      padding: 6px 12px;
+      font-size: var(--pdf-body-size);
+      color: #48484a;
+    }
+
+    .inv-summary-table td:last-child {
+      text-align: right;
+      font-weight: 600;
+      color: #1c1c1e;
+    }
+
+    .inv-summary-table tr.total-row td {
+      border: 1px solid rgba(245, 166, 35, 0.3);
+      border-left: 4px solid var(--primary);
+      font-weight: 700;
+      font-size: calc(var(--pdf-body-size) + 1.5px);
+      background-color: #FFECA6; /* Warm saffron highlight background */
+      color: #1c1c1e;
+      padding: 8px 12px;
+    }
+
+    .inv-summary-table tr.total-row td:last-child {
+      color: #b25e00;
+      font-size: calc(var(--pdf-body-size) + 2.5px);
+    }
+
+    /* SIGNATURE BLOCK */
+    .inv-signatures {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 24px;
+      padding: 0 10px;
+    }
+
+    .sig-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 220px;
+      text-align: center;
+    }
+
+    .sig-line {
+      width: 100%;
+      border-top: 1px dashed #c7c7cc;
+      margin-bottom: 6px;
+      margin-top: 16px;
+    }
+
+    .sig-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+    }
+
+    .sig-title {
+      font-size: 11px;
+      color: #1d1d1f;
+      font-weight: 500;
+    }
+
+    .inv-terms {
+      font-size: calc(var(--pdf-body-size) - 3px);
+      color: #86868b;
+      line-height: 1.4;
+      border-top: 1px dashed #e5e5ea;
+      padding-top: 8px;
+      margin-top: 12px;
+      font-style: italic;
+    }
+
+    /* PREVIEW FOOTER */
+    .inv-footer {
+      position: absolute;
+      bottom: 24px;
+      left: 50px;
+      right: 50px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid #e5e5ea;
+      padding-top: 8px;
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    /* ACTION BAR BELOW PREVIEW */
+    .preview-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* SETTINGS MODAL */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      width: 90%;
+      max-width: 500px;
+      padding: 28px;
+      transform: translateY(20px);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-title {
+      font-size: 20px;
+      color: var(--text);
+    }
+
+    .modal-close-btn {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    /* PREVIEW FULL SCREEN MODAL */
+    .preview-modal-card {
+      max-width: 850px;
+      width: 95%;
+      height: 90vh;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .preview-modal-body {
+      flex: 1;
+      overflow-y: auto;
+      background: #e8e8ed;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .preview-modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      background: white;
+    }
+
+    /* SCALING ON SCREEN TO FIT WIDGETS */
+    .invoice-sheet-scaled {
+      transform-origin: top center;
+    }
+
+    /* FLOATING ACTION BUTTON FOR MOBILE PREVIEW */
+    .mobile-preview-fab {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: var(--primary);
+      color: white;
+      width: 56px;
+      height: 56px;
+      border-radius: 28px;
+      box-shadow: 0 4px 16px rgba(var(--primary-rgb), 0.4);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 22px;
+      border: none;
+      cursor: pointer;
+      z-index: 99;
+      transition: all 0.2s;
+    }
+
+    .mobile-preview-fab:hover {
+      transform: scale(1.05);
+      background-color: var(--primary-hover);
+    }
+
+    @media (min-width: 1024px) {
+      .mobile-preview-fab {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo">
+          <i class="fa-solid fa-fire-flame-curved"></i>
+        </div>
+        <h1 class="brand-title"><span>Mirchi</span> Restaurant & Hotel</h1>
+      </div>
+      <button class="btn btn-secondary btn-icon" id="open-settings-btn" title="Restaurant Settings">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </header>
+
+    <!-- GRID WRAPPER -->
+    <main class="grid-container">
+      
+      <!-- LEFT COLUMN: INPUTS & CONTROLS -->
+      <div class="card" style="display: flex; flex-direction: column; gap: 24px;">
+        
+        <!-- TABS FOR BILLING MODES -->
+        <div>
+          <h2 class="form-label" style="margin-bottom: 8px;">Select Billing Category</h2>
+          <div class="tab-container">
+            <button class="tab-btn active" data-tab="party">
+              <i class="fa-solid fa-tada"></i> Party Bill
+            </button>
+            <button class="tab-btn" data-tab="room">
+              <i class="fa-solid fa-bed"></i> Room Bill
+            </button>
+            <button class="tab-btn" data-tab="food">
+              <i class="fa-solid fa-utensils"></i> Food Bill
+            </button>
+          </div>
+        </div>
+
+        <!-- FORM CONTAINER -->
+        <form id="invoice-form" onsubmit="event.preventDefault();">
+          
+          <!-- CUSTOMER DETAILS PANEL -->
+          <div class="form-section">
+            <h3 class="form-section-title">
+              <i class="fa-solid fa-user-tie" style="color: var(--primary);"></i> Customer & Invoice Info
+            </h3>
+            
+            <div class="form-grid two-cols">
+              <div class="form-group" id="group-guest-name">
+                <label class="form-label" for="guest-name">Guest Name</label>
+                <input type="text" id="guest-name" class="input-field" placeholder="Enter guest name" required>
+              </div>
+              <div class="form-group" id="group-guest-phone">
+                <label class="form-label" for="guest-phone">Phone Number</label>
+                <input type="tel" id="guest-phone" class="input-field" placeholder="Enter phone number">
+              </div>
+            </div>
+
+            <div class="form-grid two-cols" id="party-room-meta-fields">
+              <div class="form-group">
+                <label class="form-label" for="guest-company">Company / Organization</label>
+                <input type="text" id="guest-company" class="input-field" placeholder="Optional company name">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="guest-gst">GST Number (Customer)</label>
+                <input type="text" id="guest-gst" class="input-field" placeholder="Optional customer GSTIN">
+              </div>
+            </div>
+
+            <div class="form-grid two-cols">
+              <div class="form-group">
+                <label class="form-label" for="invoice-no">Invoice Number</label>
+                <input type="number" id="invoice-no" class="input-field" value="1" min="1" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="invoice-date">Invoice Date</label>
+                <div class="date-widget">
+                  <input type="text" id="invoice-date" class="input-field" placeholder="DD/MM/YYYY" required>
+                  <button type="button" class="date-picker-btn" id="date-picker-trigger" title="Open Calendar">
+                    <i class="fa-regular fa-calendar-days"></i>
+                  </button>
+                  <input type="date" id="invoice-date-picker" class="hidden-date-picker">
+                </div>
+              </div>
+            </div>
+
+            <!-- CHECK IN/OUT TIMES (Party & Room Bills Only) -->
+            <div class="form-grid two-cols" id="date-range-fields">
+              <div class="form-group">
+                <label class="form-label" for="check-in">Check-In Datetime</label>
+                <input type="datetime-local" id="check-in" class="input-field">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="check-out">Check-Out Datetime</label>
+                <input type="datetime-local" id="check-out" class="input-field">
+              </div>
+            </div>
+          </div>
+
+          <!-- BILL ITEMS / SERVICES SYSTEM -->
+          <div class="form-section" style="margin-top: 16px;">
+            <h3 class="form-section-title">
+              <i class="fa-solid fa-list-check" style="color: var(--primary);"></i> Billing Details
+            </h3>
+
+            <!-- Room Charge specific inputs (Room Bill only) -->
+            <div id="room-billing-details" style="display: none; margin-bottom: 20px;">
+              <div class="form-grid two-cols">
+                <div class="form-group">
+                  <label class="form-label" for="room-no">Room Number</label>
+                  <input type="text" id="room-no" class="input-field" placeholder="e.g. 204">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="room-charge">Room Charge (Base Price / Day)</label>
+                  <input type="number" id="room-charge" class="input-field" placeholder="₹ Amount" min="0">
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Table for Items -->
+            <div class="dynamic-items-header">
+              <span class="form-label" id="items-label-text">Items & Services</span>
+              <button type="button" class="btn btn-secondary" id="add-item-btn" style="padding: 6px 12px; font-size: 12px; border-radius: 8px;">
+                <i class="fa-solid fa-plus"></i> Add Item
+              </button>
+            </div>
+
+            <div style="overflow-x: auto;">
+              <table class="dynamic-items-table" id="items-edit-table">
+                <thead>
+                  <tr id="items-table-header">
+                    <!-- Dynamic Headers based on Mode -->
+                  </tr>
+                </thead>
+                <tbody id="items-table-body">
+                  <!-- Dynamic Rows here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </form>
+
+        <!-- PDF TEXT FORMATTING PANEL (COLLAPSIBLE ACCORDION) -->
+        <div class="card" style="padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background-color: rgba(0, 0, 0, 0.02); box-shadow: none;">
+          <div class="accordion-header" id="accordion-trigger">
+            <span class="form-label" style="font-size: 12px; display: flex; align-items: center; gap: 8px; color: var(--text);">
+              <i class="fa-solid fa-sliders" style="color: var(--primary); font-size: 14px;"></i> PDF Layout & Style Settings
+            </span>
+            <i class="fa-solid fa-chevron-down" id="accordion-chevron" style="font-size: 12px; color: var(--text-secondary); transition: transform 0.2s;"></i>
+          </div>
+          <div class="accordion-content" id="accordion-content">
+            <div class="style-controls">
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span>Header Font Size</span>
+                  <span id="label-val-header">28px</span>
+                </div>
+                <input type="range" id="style-header-size" class="slider-input" min="20" max="38" value="28">
+              </div>
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span>Body Font Size</span>
+                  <span id="label-val-body">13px</span>
+                </div>
+                <input type="range" id="style-body-size" class="slider-input" min="10" max="18" value="13">
+              </div>
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span>Line Spacing</span>
+                  <span id="label-val-spacing">1.50</span>
+                </div>
+                <input type="range" id="style-line-spacing" class="slider-input" min="1.0" max="2.0" step="0.1" value="1.5">
+              </div>
+              <div class="slider-group">
+                <div class="slider-label-row">
+                  <span>Table Font Size</span>
+                  <span id="label-val-table">12px</span>
+                </div>
+                <input type="range" id="style-table-size" class="slider-input" min="9" max="16" value="12">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAIN CTA BUTTONS -->
+        <div style="display: flex; gap: 12px; margin-top: auto;">
+          <button class="btn btn-primary" style="flex: 1; padding: 14px 20px;" id="download-pdf-btn">
+            <i class="fa-solid fa-file-pdf"></i> Generate PDF
+          </button>
+          <button class="btn btn-secondary" style="flex: 1;" id="clear-invoice-btn">
+            <i class="fa-solid fa-rotate-left"></i> Clear Invoice
+          </button>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: LIVE PREVIEW PANEL (HIDDEN ON SMALL SCREENS, VISIBLE ON DESKTOP) -->
+      <div class="preview-sticky-wrapper">
+        <div class="form-label" style="padding-left: 4px; display: flex; justify-content: space-between; align-items: center;">
+          <span>Live A4 PDF Preview</span>
+          <span style="font-size: 10px; color: var(--text-secondary); text-transform: none;">Updates automatically as you type</span>
+        </div>
+
+        <div class="preview-outer">
+          <!-- A4 Sheet Container -->
+          <div class="invoice-sheet" id="invoice-preview-sheet">
+            <!-- Header Section -->
+            <div class="inv-header">
+              <div class="inv-hotel-name" id="prev-hotel-name">Mirchi Hotel</div>
+              <div class="inv-doc-type" id="prev-doc-type">TAX INVOICE</div>
+              <div class="inv-header-meta" id="prev-header-meta">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+
+            <div class="inv-divider"></div>
+
+            <!-- Client & Invoice Info Section -->
+            <div class="inv-details-row">
+              <div class="inv-detail-block">
+                <div class="inv-block-title">Bill To / Customer</div>
+                <div class="inv-detail-item">
+                  <span class="label">Guest Name</span>
+                  <span class="value" id="prev-guest-name">-</span>
+                </div>
+                <div class="inv-detail-item" id="prev-phone-group">
+                  <span class="label">Phone Number</span>
+                  <span class="value" id="prev-guest-phone">-</span>
+                </div>
+                <div class="inv-detail-item" id="prev-company-group">
+                  <span class="label">Company / Organization</span>
+                  <span class="value" id="prev-guest-company">-</span>
+                </div>
+                <div class="inv-detail-item" id="prev-gst-group">
+                  <span class="label">GSTIN / Tax ID</span>
+                  <span class="value" id="prev-guest-gst">-</span>
+                </div>
+              </div>
+              
+              <div class="inv-detail-block">
+                <div class="inv-block-title">Invoice details</div>
+                <div class="inv-detail-item">
+                  <span class="label">Invoice Number</span>
+                  <span class="value" id="prev-invoice-no">-</span>
+                </div>
+                <div class="inv-detail-item">
+                  <span class="label">Invoice Date</span>
+                  <span class="value" id="prev-invoice-date">-</span>
+                </div>
+                <div class="inv-detail-item" id="prev-check-in-group">
+                  <span class="label">Check-In Datetime</span>
+                  <span class="value" id="prev-check-in">-</span>
+                </div>
+                <div class="inv-detail-item" id="prev-check-out-group">
+                  <span class="label">Check-Out Datetime</span>
+                  <span class="value" id="prev-check-out">-</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Table of items -->
+            <table class="inv-table">
+              <thead>
+                <tr>
+                  <th style="width: 70%;">Description</th>
+                  <th style="width: 30%; text-align: right;">Amount (Base Price)</th>
+                </tr>
+              </thead>
+              <tbody id="prev-table-body">
+                <!-- Preview items rows inserted here -->
+              </tbody>
+            </table>
+
+            <!-- Calculations Block -->
+            <div class="inv-summary-wrapper">
+              <table class="inv-summary-table">
+                <tr>
+                  <td>Subtotal:</td>
+                  <td id="prev-subtotal">₹0.00</td>
+                </tr>
+                <tr>
+                  <td>CGST (2.5%):</td>
+                  <td id="prev-cgst">₹0.00</td>
+                </tr>
+                <tr>
+                  <td>SGST (2.5%):</td>
+                  <td id="prev-sgst">₹0.00</td>
+                </tr>
+                <tr class="total-row">
+                  <td>Total (Incl. Tax):</td>
+                  <td id="prev-total">₹0.00</td>
+                </tr>
+              </table>
+            </div>
+
+            <!-- Terms & Conditions Section -->
+            <div class="inv-terms" id="prev-terms"></div>
+
+            <!-- Signatures Section -->
+            <div class="inv-signatures">
+              <div class="sig-container">
+                <div class="sig-line"></div>
+                <div class="sig-label">Customer Signature</div>
+                <div class="sig-title">Guest / Authorized Signee</div>
+              </div>
+              <div class="sig-container">
+                <div class="sig-line"></div>
+                <div class="sig-label">Receptionist Signature</div>
+                <div class="sig-title">For Mirchi Hotel</div>
+              </div>
+            </div>
+
+            <!-- PDF Footer -->
+            <div class="inv-footer">
+              <span>Thank you for choosing Mirchi Hotel!</span>
+              <span>Page 1 of 1</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- FLOATING PREVIEW FAB FOR MOBILE -->
+  <button class="mobile-preview-fab" id="mobile-preview-btn" title="Show Live Preview">
+    <i class="fa-solid fa-eye"></i>
+  </button>
+
+  <!-- RESTAURANT SETTINGS MODAL -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-hotel" style="color: var(--primary); margin-right: 8px;"></i> Restaurant Settings</h3>
+        <button class="modal-close-btn" id="close-settings-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label class="form-label" for="set-hotel-name">Restaurant Name</label>
+        <input type="text" id="set-hotel-name" class="input-field" value="Mirchi Restaurant & Hotel">
+      </div>
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label class="form-label" for="set-doc-type">Invoice Type / Label</label>
+        <input type="text" id="set-doc-type" class="input-field" value="TAX INVOICE">
+      </div>
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label class="form-label" for="set-gstin">GSTIN (Restaurant)</label>
+        <input type="text" id="set-gstin" class="input-field" placeholder="Enter Restaurant GST Number">
+      </div>
+      <div class="form-group" style="margin-bottom: 14px;">
+        <label class="form-label" for="set-location">Location Address</label>
+        <input type="text" id="set-location" class="input-field" value="Oakdenganj Road, Meena Bazar, Ballia - 277001">
+      </div>
+      <div class="form-group" style="margin-bottom: 20px;">
+        <label class="form-label" for="set-phone">Phone Number</label>
+        <input type="text" id="set-phone" class="input-field" value="+91 83540 19620 (Rest.) / +91 92142 34342 (Hotel)">
+      </div>
+      <div style="display: flex; justify-content: flex-end;">
+        <button class="btn btn-primary" id="save-settings-btn">Save Configurations</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN PREVIEW MODAL FOR MOBILE -->
+  <div class="modal-overlay" id="preview-modal">
+    <div class="modal-card preview-modal-card">
+      <div class="modal-header" style="padding: 16px 24px; border-bottom: 1px solid var(--border-color); margin-bottom: 0;">
+        <h3 class="modal-title"><i class="fa-solid fa-file-invoice" style="color: var(--primary); margin-right: 8px;"></i> Invoice Preview</h3>
+        <button class="modal-close-btn" id="close-preview-modal-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      
+      <div class="preview-modal-body" id="preview-modal-body">
+        <!-- Preview sheet will be dynamically moved/duplicated here or we can just scroll -->
+      </div>
+      
+      <div class="preview-modal-footer">
+        <button class="btn btn-secondary" id="preview-close-btn">Close</button>
+        <button class="btn btn-primary" id="preview-download-btn"><i class="fa-solid fa-file-pdf"></i> Download PDF</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    // GLOBAL STATE
+    let activeTab = 'party';
+    let invoiceCounter = 1;
+    
+    // Default Settings State
+    const settings = {
+      hotelName: 'Mirchi Restaurant & Hotel',
+      docType: 'TAX INVOICE',
+      gstin: '',
+      location: 'Oakdenganj Road, Meena Bazar, Ballia - 277001',
+      phone: '+91 83540 19620 (Rest.) / +91 92142 34342 (Hotel)'
+    };
+
+    // DOM ELEMENTS
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const invoiceForm = document.getElementById('invoice-form');
+    const openSettingsBtn = document.getElementById('open-settings-btn');
+    const settingsModal = document.getElementById('settings-modal');
+    const closeSettingsBtn = document.getElementById('close-settings-btn');
+    const saveSettingsBtn = document.getElementById('save-settings-btn');
+    const invoiceNoInput = document.getElementById('invoice-no');
+    
+    // Settings inputs
+    const setHotelName = document.getElementById('set-hotel-name');
+    const setDocType = document.getElementById('set-doc-type');
+    const setGstin = document.getElementById('set-gstin');
+    const setLocation = document.getElementById('set-location');
+    const setPhone = document.getElementById('set-phone');
+    
+    // Form Inputs
+    const guestNameInput = document.getElementById('guest-name');
+    const guestPhoneInput = document.getElementById('guest-phone');
+    const guestCompanyInput = document.getElementById('guest-company');
+    const guestGstInput = document.getElementById('guest-gst');
+    const checkInInput = document.getElementById('check-in');
+    const checkOutInput = document.getElementById('check-out');
+    const roomNoInput = document.getElementById('room-no');
+    const roomChargeInput = document.getElementById('room-charge');
+
+    // Date picker elements
+    const invoiceDateInput = document.getElementById('invoice-date');
+    const datePickerTrigger = document.getElementById('date-picker-trigger');
+    const hiddenDatePicker = document.getElementById('invoice-date-picker');
+
+    // Accordion / PDF settings
+    const accordionTrigger = document.getElementById('accordion-trigger');
+    const accordionContent = document.getElementById('accordion-content');
+    const accordionChevron = document.getElementById('accordion-chevron');
+    
+    // Sliders
+    const styleHeaderSize = document.getElementById('style-header-size');
+    const styleBodySize = document.getElementById('style-body-size');
+    const styleLineSpacing = document.getElementById('style-line-spacing');
+    const styleTableSize = document.getElementById('style-table-size');
+    
+    // Slider values indicators
+    const valHeader = document.getElementById('label-val-header');
+    const valBody = document.getElementById('label-val-body');
+    const valSpacing = document.getElementById('label-val-spacing');
+    const valTable = document.getElementById('label-val-table');
+
+    // Tables
+    const itemsTableHeader = document.getElementById('items-table-header');
+    const itemsTableBody = document.getElementById('items-table-body');
+    const addItemBtn = document.getElementById('add-item-btn');
+
+    // Live Preview Elements
+    const prevHotelName = document.getElementById('prev-hotel-name');
+    const prevDocType = document.getElementById('prev-doc-type');
+    const prevHeaderMeta = document.getElementById('prev-header-meta');
+    
+    const prevGuestName = document.getElementById('prev-guest-name');
+    const prevGuestPhone = document.getElementById('prev-guest-phone');
+    const prevGuestCompany = document.getElementById('prev-guest-company');
+    const prevGuestGst = document.getElementById('prev-guest-gst');
+    
+    const prevInvoiceNo = document.getElementById('prev-invoice-no');
+    const prevInvoiceDate = document.getElementById('prev-invoice-date');
+    const prevCheckIn = document.getElementById('prev-check-in');
+    const prevCheckOut = document.getElementById('prev-check-out');
+    
+    const prevTableBody = document.getElementById('prev-table-body');
+    const prevSubtotal = document.getElementById('prev-subtotal');
+    const prevCgst = document.getElementById('prev-cgst');
+    const prevSgst = document.getElementById('prev-sgst');
+    const prevTotal = document.getElementById('prev-total');
+    const prevTerms = document.getElementById('prev-terms');
+
+    // Preview Groups (to hide/show based on active category)
+    const prevPhoneGroup = document.getElementById('prev-phone-group');
+    const prevCompanyGroup = document.getElementById('prev-company-group');
+    const prevGstGroup = document.getElementById('prev-gst-group');
+    const prevCheckInGroup = document.getElementById('prev-check-in-group');
+    const prevCheckOutGroup = document.getElementById('prev-check-out-group');
+
+    // General Buttons
+    const downloadPdfBtn = document.getElementById('download-pdf-btn');
+    const clearInvoiceBtn = document.getElementById('clear-invoice-btn');
+    
+    // Modals & Mobile FAB
+    const mobilePreviewBtn = document.getElementById('mobile-preview-btn');
+    const previewModal = document.getElementById('preview-modal');
+    const closePreviewModalBtn = document.getElementById('close-preview-modal-btn');
+    const previewCloseBtn = document.getElementById('preview-close-btn');
+    const previewDownloadBtn = document.getElementById('preview-download-btn');
+    const previewModalBody = document.getElementById('preview-modal-body');
+
+    // INITIALIZATION
+    window.addEventListener('DOMContentLoaded', () => {
+      // Setup current date in both inputs
+      const today = new Date();
+      const dd = String(today.getDate()).padStart(2, '0');
+      const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const yyyy = today.getFullYear();
+      
+      invoiceDateInput.value = `${dd}/${mm}/${yyyy}`;
+      hiddenDatePicker.value = `${yyyy}-${mm}-${dd}`;
+      
+      invoiceNoInput.value = invoiceCounter;
+      
+      // Load tables & trigger layout updates
+      switchTab('party');
+      updateLivePreview();
+      updatePdfStyles();
+    });
+
+    // SETTINGS MODAL INTERACTION
+    openSettingsBtn.addEventListener('click', () => {
+      setHotelName.value = settings.hotelName;
+      setDocType.value = settings.docType;
+      setGstin.value = settings.gstin;
+      setLocation.value = settings.location;
+      setPhone.value = settings.phone;
+      settingsModal.classList.add('open');
+    });
+
+    closeSettingsBtn.addEventListener('click', () => {
+      settingsModal.classList.remove('open');
+    });
+
+    saveSettingsBtn.addEventListener('click', () => {
+      settings.hotelName = setHotelName.value || 'Mirchi Hotel';
+      settings.docType = setDocType.value || 'TAX INVOICE';
+      settings.gstin = setGstin.value;
+      settings.location = setLocation.value || 'Okdenganj, Ballia';
+      settings.phone = setPhone.value || '06393533800';
+      
+      settingsModal.classList.remove('open');
+      updateLivePreview();
+    });
+
+    // DUAL-INPUT DATE PICKER HANDLERS
+    datePickerTrigger.addEventListener('click', () => {
+      if (typeof hiddenDatePicker.showPicker === 'function') {
+        hiddenDatePicker.showPicker();
+      } else {
+        hiddenDatePicker.focus();
+      }
+    });
+
+    hiddenDatePicker.addEventListener('change', (e) => {
+      const val = e.target.value; // YYYY-MM-DD
+      if (val) {
+        const parts = val.split('-');
+        if (parts.length === 3) {
+          invoiceDateInput.value = `${parts[2]}/${parts[1]}/${parts[0]}`;
+          updateLivePreview();
+        }
+      }
+    });
+
+    invoiceDateInput.addEventListener('input', () => {
+      updateLivePreview();
+    });
+
+    // ACCORDION BEHAVIOR
+    accordionTrigger.addEventListener('click', () => {
+      const isExpanded = accordionContent.classList.contains('expanded');
+      if (isExpanded) {
+        accordionContent.classList.remove('expanded');
+        accordionChevron.style.transform = 'rotate(0deg)';
+      } else {
+        accordionContent.classList.add('expanded');
+        accordionChevron.style.transform = 'rotate(180deg)';
+      }
+    });
+
+    // FORMAT PANEL EVENTS & STYLING CUSTOM VARIABLES
+    const styleSliders = [styleHeaderSize, styleBodySize, styleLineSpacing, styleTableSize];
+    styleSliders.forEach(slider => {
+      slider.addEventListener('input', () => {
+        updatePdfStyles();
+      });
+    });
+
+    function updatePdfStyles() {
+      const hSize = styleHeaderSize.value;
+      const bSize = styleBodySize.value;
+      const spacing = parseFloat(styleLineSpacing.value).toFixed(2);
+      const tSize = styleTableSize.value;
+
+      valHeader.textContent = `${hSize}px`;
+      valBody.textContent = `${bSize}px`;
+      valSpacing.textContent = spacing;
+      valTable.textContent = `${tSize}px`;
+
+      const targetSheet = document.getElementById('invoice-preview-sheet');
+      targetSheet.style.setProperty('--pdf-header-size', `${hSize}px`);
+      targetSheet.style.setProperty('--pdf-body-size', `${bSize}px`);
+      targetSheet.style.setProperty('--pdf-line-spacing', spacing);
+      targetSheet.style.setProperty('--pdf-table-size', `${tSize}px`);
+    }
+
+    // TABS ACTIONS & COMPONENT LAYOUT GENERATION
+    tabButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const targetTab = e.currentTarget.getAttribute('data-tab');
+        switchTab(targetTab);
+      });
+    });
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      
+      tabButtons.forEach(btn => {
+        if (btn.getAttribute('data-tab') === tabName) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      // Show/Hide fields based on category
+      const pmFields = document.getElementById('party-room-meta-fields');
+      const drFields = document.getElementById('date-range-fields');
+      const roomDetails = document.getElementById('room-billing-details');
+      const itemsLabelText = document.getElementById('items-label-text');
+      
+      if (tabName === 'party') {
+        guestNameInput.setAttribute('required', 'true');
+        pmFields.style.display = 'grid';
+        drFields.style.display = 'grid';
+        roomDetails.style.display = 'none';
+        itemsLabelText.textContent = 'Party Food & Services Menu';
+        
+        // Setup table headers
+        itemsTableHeader.innerHTML = `
+          <th style="width: 50%;">Item/Service Name</th>
+          <th style="width: 20%;">Per Plate (₹)</th>
+          <th style="width: 20%;">Plates Qty</th>
+          <th class="row-actions"></th>
+        `;
+        resetTableBodyForMode('party');
+      } else if (tabName === 'room') {
+        guestNameInput.setAttribute('required', 'true');
+        pmFields.style.display = 'grid';
+        drFields.style.display = 'grid';
+        roomDetails.style.display = 'block';
+        itemsLabelText.textContent = 'Extra Services (Food, Laundry, etc.)';
+        
+        // Setup table headers
+        itemsTableHeader.innerHTML = `
+          <th style="width: 65%;">Service / Item Name</th>
+          <th style="width: 25%;">Amount (₹)</th>
+          <th class="row-actions"></th>
+        `;
+        resetTableBodyForMode('room');
+      } else if (tabName === 'food') {
+        guestNameInput.removeAttribute('required');
+        pmFields.style.display = 'grid';
+        drFields.style.display = 'none';
+        roomDetails.style.display = 'none';
+        itemsLabelText.textContent = 'Food Items';
+        
+        // Setup table headers
+        itemsTableHeader.innerHTML = `
+          <th style="width: 45%;">Food Item Name</th>
+          <th style="width: 22%;">Qty</th>
+          <th style="width: 23%;">Price per Unit (₹)</th>
+          <th class="row-actions"></th>
+        `;
+        resetTableBodyForMode('food');
+      }
+
+      updateLivePreview();
+    }
+
+    function resetTableBodyForMode(mode) {
+      itemsTableBody.innerHTML = '';
+      if (mode === 'party') {
+        // Add 1 default plate row
+        addPartyRow('Welcome Drinks & Starters', 150, 100);
+        addPartyRow('Premium Veg Dinner Buffet', 450, 100);
+      } else if (mode === 'room') {
+        // Rooms starts with empty extras, base room is handled by specific input box
+        addRoomExtraRow('Laundry Services', 350);
+        addRoomExtraRow('Room Service Dinner', 680);
+      } else if (mode === 'food') {
+        addFoodRow('Kadhai Paneer', 2, 280);
+        addFoodRow('Tandoori Roti', 10, 25);
+        addFoodRow('Jeera Rice', 1, 140);
+      }
+    }
+
+    // ROW GENERATION AND EVENTS BINDING
+    function addPartyRow(name = '', cost = '', qty = '') {
+      const tr = document.createElement('tr');
+      tr.className = 'item-row';
+      tr.innerHTML = `
+        <td><input type="text" class="input-field row-name" value="${name}" placeholder="e.g. Starter Pack" required></td>
+        <td><input type="number" class="input-field row-cost" value="${cost}" placeholder="₹" min="0" required></td>
+        <td><input type="number" class="input-field row-qty" value="${qty}" placeholder="Qty" min="1" required></td>
+        <td class="row-actions">
+          <button type="button" class="btn-delete-row" title="Delete Row"><i class="fa-solid fa-trash-can"></i></button>
+        </td>
+      `;
+      bindRowEvents(tr);
+      itemsTableBody.appendChild(tr);
+    }
+
+    function addRoomExtraRow(name = '', amount = '') {
+      const tr = document.createElement('tr');
+      tr.className = 'item-row';
+      tr.innerHTML = `
+        <td><input type="text" class="input-field row-name" value="${name}" placeholder="e.g. Laundry" required></td>
+        <td><input type="number" class="input-field row-amount" value="${amount}" placeholder="₹" min="0" required></td>
+        <td class="row-actions">
+          <button type="button" class="btn-delete-row" title="Delete Row"><i class="fa-solid fa-trash-can"></i></button>
+        </td>
+      `;
+      bindRowEvents(tr);
+      itemsTableBody.appendChild(tr);
+    }
+
+    function addFoodRow(name = '', qty = '', price = '') {
+      const tr = document.createElement('tr');
+      tr.className = 'item-row';
+      tr.innerHTML = `
+        <td><input type="text" class="input-field row-name" value="${name}" placeholder="e.g. Butter Naan" required></td>
+        <td><input type="number" class="input-field row-qty" value="${qty}" placeholder="Qty" min="1" required></td>
+        <td><input type="number" class="input-field row-price" value="${price}" placeholder="₹" min="0" required></td>
+        <td class="row-actions">
+          <button type="button" class="btn-delete-row" title="Delete Row"><i class="fa-solid fa-trash-can"></i></button>
+        </td>
+      `;
+      bindRowEvents(tr);
+      itemsTableBody.appendChild(tr);
+    }
+
+    function bindRowEvents(rowEl) {
+      // Row deletion
+      const delBtn = rowEl.querySelector('.btn-delete-row');
+      delBtn.addEventListener('click', () => {
+        rowEl.remove();
+        updateLivePreview();
+      });
+
+      // Inputs change trigger preview refresh
+      const inputs = rowEl.querySelectorAll('input');
+      inputs.forEach(input => {
+        input.addEventListener('input', () => {
+          updateLivePreview();
+        });
+      });
+    }
+
+    // ADD ITEM BUTTON ACTION LINKED TO TAB
+    addItemBtn.addEventListener('click', () => {
+      if (activeTab === 'party') {
+        addPartyRow();
+      } else if (activeTab === 'room') {
+        addRoomExtraRow();
+      } else if (activeTab === 'food') {
+        addFoodRow();
+      }
+      updateLivePreview();
+    });
+
+    // INPUT CHANGE EVENTS ON FORM FOR LIVE UPDATES
+    const formFields = [
+      guestNameInput, guestPhoneInput, guestCompanyInput, guestGstInput,
+      checkInInput, checkOutInput, roomNoInput, roomChargeInput, invoiceNoInput
+    ];
+    formFields.forEach(field => {
+      field.addEventListener('input', () => {
+        updateLivePreview();
+      });
+    });
+
+    // INDIAN CURRENCY FORMATTER UTILITY
+    function formatCurrency(num) {
+      return new Intl.NumberFormat('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+        minimumFractionDigits: 2
+      }).format(num);
+    }
+
+    // DATE FORMATTER FOR DISPLAY
+    function formatDateTime(dateTimeString) {
+      if (!dateTimeString) return '-';
+      const dt = new Date(dateTimeString);
+      if (isNaN(dt.getTime())) return dateTimeString;
+      
+      const dd = String(dt.getDate()).padStart(2, '0');
+      const mm = String(dt.getMonth() + 1).padStart(2, '0');
+      const yyyy = dt.getFullYear();
+      
+      let hours = dt.getHours();
+      const minutes = String(dt.getMinutes()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      hours = hours % 12;
+      hours = hours ? hours : 12; // 0 should be 12
+      const formattedHours = String(hours).padStart(2, '0');
+      
+      return `${dd}/${mm}/${yyyy} ${formattedHours}:${minutes} ${ampm}`;
+    }
+
+    // CORE CALCULATION ENGINE AND PREVIEW UPDATE
+    function updateLivePreview() {
+      // 1. Update Header Info
+      prevHotelName.textContent = settings.hotelName;
+      prevDocType.textContent = settings.docType;
+      
+      const loc = settings.location || 'Okdenganj, Ballia';
+      const phone = settings.phone || '06393533800';
+      const gstin = settings.gstin ? `GSTIN: ${settings.gstin}` : '';
+      
+      let metaStr = `Location: ${loc}`;
+      if (phone) metaStr += ` <span class="inv-meta-dot">•</span> Phone: ${phone}`;
+      if (gstin) metaStr += ` <span class="inv-meta-dot">•</span> ${gstin}`;
+      
+      prevHeaderMeta.innerHTML = metaStr;
+
+      // 2. Update Customer Info
+      prevGuestName.textContent = guestNameInput.value.trim() || 'Walk-in Guest';
+      prevPhoneGroup.style.display = guestPhoneInput.value ? 'block' : 'none';
+      prevGuestPhone.textContent = guestPhoneInput.value || '-';
+      
+      prevInvoiceNo.textContent = invoiceNoInput.value || '1';
+      prevInvoiceDate.textContent = invoiceDateInput.value || '-';
+
+      // Visibility controls for preview blocks
+      prevCompanyGroup.style.display = guestCompanyInput.value ? 'block' : 'none';
+      prevGuestCompany.textContent = guestCompanyInput.value || '-';
+      
+      prevGstGroup.style.display = guestGstInput.value ? 'block' : 'none';
+      prevGuestGst.textContent = guestGstInput.value || '-';
+
+      if (activeTab === 'food') {
+        prevCheckInGroup.style.display = 'none';
+        prevCheckOutGroup.style.display = 'none';
+      } else {
+        prevCheckInGroup.style.display = checkInInput.value ? 'block' : 'none';
+        prevCheckIn.textContent = formatDateTime(checkInInput.value);
+        
+        prevCheckOutGroup.style.display = checkOutInput.value ? 'block' : 'none';
+        prevCheckOut.textContent = formatDateTime(checkOutInput.value);
+      }
+
+      // 3. Compute Items List
+      let subtotal = 0;
+      prevTableBody.innerHTML = '';
+
+      const rows = itemsTableBody.querySelectorAll('.item-row');
+
+      // PARTY BILL TAB PROCESSING
+      if (activeTab === 'party') {
+        rows.forEach(row => {
+          const name = row.querySelector('.row-name').value || 'Service Item';
+          const cost = parseFloat(row.querySelector('.row-cost').value) || 0;
+          const qty = parseFloat(row.querySelector('.row-qty').value) || 0;
+          const lineTotal = cost * qty;
+          subtotal += lineTotal;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>
+              <div class="inv-item-title">${name}</div>
+              <div class="inv-item-subtitle">${qty} plates @ ${formatCurrency(cost)}</div>
+            </td>
+            <td>${formatCurrency(lineTotal)}</td>
+          `;
+          prevTableBody.appendChild(tr);
+        });
+      }
+      
+      // ROOM BILL TAB PROCESSING
+      else if (activeTab === 'room') {
+        // Base room charge row
+        const roomNo = roomNoInput.value || 'N/A';
+        const roomCharge = parseFloat(roomChargeInput.value) || 0;
+        
+        if (roomCharge > 0) {
+          subtotal += roomCharge;
+          const roomTr = document.createElement('tr');
+          const checkInStr = checkInInput.value ? formatDateTime(checkInInput.value) : '-';
+          const checkOutStr = checkOutInput.value ? formatDateTime(checkOutInput.value) : '-';
+          
+          roomTr.innerHTML = `
+            <td>
+              <div class="inv-item-title">Room Charge (Room No: ${roomNo})</div>
+              <div class="inv-item-subtitle">Stay Duration: ${checkInStr} to ${checkOutStr}</div>
+            </td>
+            <td>${formatCurrency(roomCharge)}</td>
+          `;
+          prevTableBody.appendChild(roomTr);
+        }
+
+        // Extras rows
+        rows.forEach(row => {
+          const name = row.querySelector('.row-name').value || 'Extra Charge';
+          const amount = parseFloat(row.querySelector('.row-amount').value) || 0;
+          subtotal += amount;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td><div class="inv-item-title">${name}</div></td>
+            <td>${formatCurrency(amount)}</td>
+          `;
+          prevTableBody.appendChild(tr);
+        });
+      }
+      
+      // FOOD BILL TAB PROCESSING
+      else if (activeTab === 'food') {
+        rows.forEach(row => {
+          const name = row.querySelector('.row-name').value || 'Menu Item';
+          const qty = parseFloat(row.querySelector('.row-qty').value) || 0;
+          const price = parseFloat(row.querySelector('.row-price').value) || 0;
+          const lineTotal = qty * price;
+          subtotal += lineTotal;
+
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>
+              <div class="inv-item-title">${name}</div>
+              <div class="inv-item-subtitle">${qty} units x ${formatCurrency(price)}</div>
+            </td>
+            <td>${formatCurrency(lineTotal)}</td>
+          `;
+          prevTableBody.appendChild(tr);
+        });
+      }
+
+      // Add empty message row if no items entered
+      if (prevTableBody.children.length === 0) {
+        prevTableBody.innerHTML = `
+          <tr>
+            <td colspan="2" style="text-align: center; color: #86868b; padding: 20px;">No bill items added yet.</td>
+          </tr>
+        `;
+      }
+
+      // 4. Calculate Taxes
+      const cgst = subtotal * 0.025; // 2.5%
+      const sgst = subtotal * 0.025; // 2.5%
+      const total = subtotal + cgst + sgst;
+
+      prevSubtotal.textContent = formatCurrency(subtotal);
+      prevCgst.textContent = formatCurrency(cgst);
+      prevSgst.textContent = formatCurrency(sgst);
+      prevTotal.textContent = formatCurrency(total);
+
+      // 5. Auto Generate Terms & Conditions
+      if (activeTab === 'party') {
+        prevTerms.innerHTML = `<strong>T&C:</strong> 1. 50% non-refundable advance required to confirm booking. 2. Damage to banquet properties is billable. 3. Disputes subject to Ballia jurisdiction.`;
+      } else if (activeTab === 'room') {
+        prevTerms.innerHTML = `<strong>T&C:</strong> 1. Standard Check-In: 12:00 PM, Check-Out: 11:00 AM. 2. Please submit a valid photo ID upon check-in. 3. Disputes subject to Ballia jurisdiction.`;
+      } else if (activeTab === 'food') {
+        prevTerms.innerHTML = `<strong>T&C:</strong> 1. Food items once served cannot be returned or exchanged. 2. Please check your bill totals before leaving. 3. Disputes subject to Ballia jurisdiction.`;
+      }
+    }
+
+    // PDF RENDER EXPORTER
+    async function generatePDF() {
+      // Trigger HTML form validations
+      if (!invoiceForm.checkValidity()) {
+        invoiceForm.reportValidity();
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const invoiceSheet = document.getElementById('invoice-preview-sheet');
+
+      // Temporary style tweaks for canvas conversion to avoid boundary cropping
+      const originalBorder = invoiceSheet.style.border;
+      invoiceSheet.style.border = 'none';
+
+      // Run html2canvas
+      try {
+        const canvas = await html2canvas(invoiceSheet, {
+          scale: 2.2, // Higher density output
+          useCORS: true,
+          logging: false,
+          backgroundColor: '#ffffff',
+          scrollX: 0,
+          scrollY: 0,
+          windowWidth: 794,
+          windowHeight: 1123
+        });
+
+        // Restore original borders if any
+        invoiceSheet.style.border = originalBorder;
+
+        const imgData = canvas.toDataURL('image/jpeg', 1.0);
+        
+        // Create A4 PDF (210mm x 297mm)
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pdfWidth = pdf.internal.pageSize.getWidth();
+        const pdfHeight = pdf.internal.pageSize.getHeight();
+        
+        // Add A4 scale canvas image
+        pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+
+        // Naming formatting
+        const rawName = guestNameInput.value || 'Guest';
+        const formattedName = rawName.trim().replace(/\s+/g, '_');
+        const invNo = invoiceNoInput.value || '1';
+        pdf.save(`Invoice_${invNo}_${formattedName}.pdf`);
+
+        // Increment invoice counter for next invoice
+        invoiceCounter = parseInt(invNo) + 1;
+        invoiceNoInput.value = invoiceCounter;
+        updateLivePreview();
+        
+      } catch (err) {
+        console.error('PDF Generation Failed:', err);
+        alert('An error occurred while generating the PDF. Please try again.');
+      }
+    }
+
+    // ATTACH DOWNLOAD TRIGGER
+    downloadPdfBtn.addEventListener('click', generatePDF);
+    previewDownloadBtn.addEventListener('click', () => {
+      previewModal.classList.remove('open');
+      generatePDF();
+    });
+
+    // MOBILE PREVIEW MODAL LOGIC
+    mobilePreviewBtn.addEventListener('click', () => {
+      // Clone the live preview DOM elements into the modal body
+      previewModalBody.innerHTML = '';
+      
+      const originalSheet = document.getElementById('invoice-preview-sheet');
+      const clone = originalSheet.cloneNode(true);
+      clone.id = 'invoice-sheet-modal-clone';
+      
+      // Ensure variables copy over correctly
+      clone.style.setProperty('--pdf-header-size', originalSheet.style.getPropertyValue('--pdf-header-size'));
+      clone.style.setProperty('--pdf-body-size', originalSheet.style.getPropertyValue('--pdf-body-size'));
+      clone.style.setProperty('--pdf-line-spacing', originalSheet.style.getPropertyValue('--pdf-line-spacing'));
+      clone.style.setProperty('--pdf-table-size', originalSheet.style.getPropertyValue('--pdf-table-size'));
+      
+      // Apply screen scaling to fit mobile displays
+      const screenWidth = window.innerWidth;
+      if (screenWidth < 840) {
+        const scaleVal = (screenWidth - 40) / 794;
+        clone.style.transform = `scale(${scaleVal})`;
+        clone.style.transformOrigin = 'top left';
+        
+        // Wrap clone to prevent container height overflow issues
+        const wrapper = document.createElement('div');
+        wrapper.style.width = '100%';
+        wrapper.style.height = `${1123 * scaleVal}px`;
+        wrapper.style.overflow = 'hidden';
+        wrapper.appendChild(clone);
+        previewModalBody.appendChild(wrapper);
+      } else {
+        previewModalBody.appendChild(clone);
+      }
+      
+      previewModal.classList.add('open');
+    });
+
+    function closePreviewModal() {
+      previewModal.classList.remove('open');
+    }
+    closePreviewModalBtn.addEventListener('click', closePreviewModal);
+    previewCloseBtn.addEventListener('click', closePreviewModal);
+
+    // RESET FORM TO BLANK INITIAL STATE
+    clearInvoiceBtn.addEventListener('click', () => {
+      if (confirm('Are you sure you want to clear the form? This will reset all values.')) {
+        // Reset Inputs
+        guestNameInput.value = '';
+        guestPhoneInput.value = '';
+        guestCompanyInput.value = '';
+        guestGstInput.value = '';
+        checkInInput.value = '';
+        checkOutInput.value = '';
+        roomNoInput.value = '';
+        roomChargeInput.value = '';
+        
+        // Set new auto-incremented invoice number
+        invoiceNoInput.value = invoiceCounter;
+        
+        // Re-initialize Date Picker
+        const today = new Date();
+        const dd = String(today.getDate()).padStart(2, '0');
+        const mm = String(today.getMonth() + 1).padStart(2, '0');
+        const yyyy = today.getFullYear();
+        invoiceDateInput.value = `${dd}/${mm}/${yyyy}`;
+        hiddenDatePicker.value = `${yyyy}-${mm}-${dd}`;
+
+        // Reset details for active tab
+        resetTableBodyForMode(activeTab);
+        updateLivePreview();
+      }
+    });
+
+  </script>
+</body>
+</html>
