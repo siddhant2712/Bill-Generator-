@@ -1385,11 +1385,11 @@
     });
 
     saveSettingsBtn.addEventListener('click', () => {
-      settings.hotelName = setHotelName.value || 'Mirchi Hotel';
+      settings.hotelName = setHotelName.value || 'Mirchi Restaurant & Hotel';
       settings.docType = setDocType.value || 'TAX INVOICE';
       settings.gstin = setGstin.value;
-      settings.location = setLocation.value || 'Okdenganj, Ballia';
-      settings.phone = setPhone.value || '06393533800';
+      settings.location = setLocation.value || 'Oakdenganj Road, Meena Bazar, Ballia - 277001';
+      settings.phone = setPhone.value || '+91 83540 19620 (Rest.) / +91 92142 34342 (Hotel)';
       
       settingsModal.classList.remove('open');
       updateLivePreview();
@@ -1668,8 +1668,8 @@
       prevHotelName.textContent = settings.hotelName;
       prevDocType.textContent = settings.docType;
       
-      const loc = settings.location || 'Okdenganj, Ballia';
-      const phone = settings.phone || '06393533800';
+      const loc = settings.location || 'Oakdenganj Road, Meena Bazar, Ballia - 277001';
+      const phone = settings.phone || '+91 83540 19620 (Rest.) / +91 92142 34342 (Hotel)';
       const gstin = settings.gstin ? `GSTIN: ${settings.gstin}` : '';
       
       let metaStr = `Location: ${loc}`;
