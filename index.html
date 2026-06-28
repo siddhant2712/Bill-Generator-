@@ -1561,7 +1561,8 @@
         
         // Setup table headers
         itemsTableHeader.innerHTML = `
-          <th style="width: 50%;">Item/Service Name</th>
+          <th style="width: 8%; text-align: center;"><i class="fa-solid fa-percent" title="Taxable?"></i></th>
+          <th style="width: 47%;">Item/Service Name</th>
           <th style="width: 20%;">Per Plate (₹)</th>
           <th style="width: 20%;">Plates Qty</th>
           <th class="row-actions"></th>
@@ -1576,7 +1577,8 @@
         
         // Setup table headers
         itemsTableHeader.innerHTML = `
-          <th style="width: 65%;">Service / Item Name</th>
+          <th style="width: 8%; text-align: center;"><i class="fa-solid fa-percent" title="Taxable?"></i></th>
+          <th style="width: 62%;">Service / Item Name</th>
           <th style="width: 25%;">Amount (₹)</th>
           <th class="row-actions"></th>
         `;
@@ -1590,7 +1592,8 @@
         
         // Setup table headers
         itemsTableHeader.innerHTML = `
-          <th style="width: 45%;">Food Item Name</th>
+          <th style="width: 8%; text-align: center;"><i class="fa-solid fa-percent" title="Taxable?"></i></th>
+          <th style="width: 42%;">Food Item Name</th>
           <th style="width: 22%;">Qty</th>
           <th style="width: 23%;">Price per Unit (₹)</th>
           <th class="row-actions"></th>
@@ -1619,10 +1622,13 @@
     }
 
     // ROW GENERATION AND EVENTS BINDING
-    function addPartyRow(name = '', cost = '', qty = '') {
+    function addPartyRow(name = '', cost = '', qty = '', taxable = true) {
       const tr = document.createElement('tr');
       tr.className = 'item-row';
       tr.innerHTML = `
+        <td style="text-align: center; vertical-align: middle;">
+          <input type="checkbox" class="row-taxable" ${taxable ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;" title="Is Taxable?">
+        </td>
         <td><input type="text" class="input-field row-name" value="${name}" placeholder="e.g. Starter Pack" required></td>
         <td><input type="number" class="input-field row-cost" value="${cost}" placeholder="₹" min="0" required></td>
         <td><input type="number" class="input-field row-qty" value="${qty}" placeholder="Qty" min="1" required></td>
@@ -1634,10 +1640,13 @@
       itemsTableBody.appendChild(tr);
     }
 
-    function addRoomExtraRow(name = '', amount = '') {
+    function addRoomExtraRow(name = '', amount = '', taxable = true) {
       const tr = document.createElement('tr');
       tr.className = 'item-row';
       tr.innerHTML = `
+        <td style="text-align: center; vertical-align: middle;">
+          <input type="checkbox" class="row-taxable" ${taxable ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;" title="Is Taxable?">
+        </td>
         <td><input type="text" class="input-field row-name" value="${name}" placeholder="e.g. Laundry" required></td>
         <td><input type="number" class="input-field row-amount" value="${amount}" placeholder="₹" min="0" required></td>
         <td class="row-actions">
@@ -1648,10 +1657,13 @@
       itemsTableBody.appendChild(tr);
     }
 
-    function addFoodRow(name = '', qty = '', price = '') {
+    function addFoodRow(name = '', qty = '', price = '', taxable = true) {
       const tr = document.createElement('tr');
       tr.className = 'item-row';
       tr.innerHTML = `
+        <td style="text-align: center; vertical-align: middle;">
+          <input type="checkbox" class="row-taxable" ${taxable ? 'checked' : ''} style="width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;" title="Is Taxable?">
+        </td>
         <td><input type="text" class="input-field row-name" value="${name}" placeholder="e.g. Butter Naan" required></td>
         <td><input type="number" class="input-field row-qty" value="${qty}" placeholder="Qty" min="1" required></td>
         <td><input type="number" class="input-field row-price" value="${price}" placeholder="₹" min="0" required></td>
@@ -1776,6 +1788,7 @@
 
       // 3. Compute Items List
       let subtotal = 0;
+      let taxableSubtotal = 0;
       prevTableBody.innerHTML = '';
 
       const rows = itemsTableBody.querySelectorAll('.item-row');
@@ -1786,14 +1799,21 @@
           const name = row.querySelector('.row-name').value || 'Service Item';
           const cost = parseFloat(row.querySelector('.row-cost').value) || 0;
           const qty = parseFloat(row.querySelector('.row-qty').value) || 0;
+          const isTaxable = row.querySelector('.row-taxable').checked;
           const lineTotal = cost * qty;
           subtotal += lineTotal;
+          if (isTaxable) {
+            taxableSubtotal += lineTotal;
+          }
+
+          const displayName = isTaxable ? name : `${name} *`;
+          const displaySubtitle = isTaxable ? `${qty} plates @ ${formatCurrency(cost)}` : `${qty} plates @ ${formatCurrency(cost)} (Tax Exempt)`;
 
           const tr = document.createElement('tr');
           tr.innerHTML = `
             <td>
-              <div class="inv-item-title">${name}</div>
-              <div class="inv-item-subtitle">${qty} plates @ ${formatCurrency(cost)}</div>
+              <div class="inv-item-title">${displayName}</div>
+              <div class="inv-item-subtitle">${displaySubtitle}</div>
             </td>
             <td>${formatCurrency(lineTotal)}</td>
           `;
@@ -1803,12 +1823,13 @@
       
       // ROOM BILL TAB PROCESSING
       else if (activeTab === 'room') {
-        // Base room charge row
+        // Base room charge row (always taxable)
         const roomNo = roomNoInput.value || 'N/A';
         const roomCharge = parseFloat(roomChargeInput.value) || 0;
         
         if (roomCharge > 0) {
           subtotal += roomCharge;
+          taxableSubtotal += roomCharge;
           const roomTr = document.createElement('tr');
           const checkInStr = checkInInput.value ? formatDateTime(checkInInput.value) : '-';
           const checkOutStr = checkOutInput.value ? formatDateTime(checkOutInput.value) : '-';
@@ -1827,11 +1848,19 @@
         rows.forEach(row => {
           const name = row.querySelector('.row-name').value || 'Extra Charge';
           const amount = parseFloat(row.querySelector('.row-amount').value) || 0;
+          const isTaxable = row.querySelector('.row-taxable').checked;
           subtotal += amount;
+          if (isTaxable) {
+            taxableSubtotal += amount;
+          }
 
+          const displayName = isTaxable ? name : `${name} *`;
           const tr = document.createElement('tr');
           tr.innerHTML = `
-            <td><div class="inv-item-title">${name}</div></td>
+            <td>
+              <div class="inv-item-title">${displayName}</div>
+              ${!isTaxable ? '<div class="inv-item-subtitle" style="font-size: 10px; color: var(--pdf-text-sec);">Tax Exempt</div>' : ''}
+            </td>
             <td>${formatCurrency(amount)}</td>
           `;
           prevTableBody.appendChild(tr);
@@ -1844,14 +1873,21 @@
           const name = row.querySelector('.row-name').value || 'Menu Item';
           const qty = parseFloat(row.querySelector('.row-qty').value) || 0;
           const price = parseFloat(row.querySelector('.row-price').value) || 0;
+          const isTaxable = row.querySelector('.row-taxable').checked;
           const lineTotal = qty * price;
           subtotal += lineTotal;
+          if (isTaxable) {
+            taxableSubtotal += lineTotal;
+          }
+
+          const displayName = isTaxable ? name : `${name} *`;
+          const displaySubtitle = isTaxable ? `${qty} units x ${formatCurrency(price)}` : `${qty} units x ${formatCurrency(price)} (Tax Exempt)`;
 
           const tr = document.createElement('tr');
           tr.innerHTML = `
             <td>
-              <div class="inv-item-title">${name}</div>
-              <div class="inv-item-subtitle">${qty} units x ${formatCurrency(price)}</div>
+              <div class="inv-item-title">${displayName}</div>
+              <div class="inv-item-subtitle">${displaySubtitle}</div>
             </td>
             <td>${formatCurrency(lineTotal)}</td>
           `;
@@ -1868,11 +1904,28 @@
         `;
       }
 
+      // Append footnote if there are non-taxable items
+      let hasNonTaxable = false;
+      rows.forEach(row => {
+        const chk = row.querySelector('.row-taxable');
+        if (chk && !chk.checked) hasNonTaxable = true;
+      });
+
+      if (hasNonTaxable) {
+        const footnoteRow = document.createElement('tr');
+        footnoteRow.innerHTML = `
+          <td colspan="2" style="font-size: 9px; color: var(--pdf-text-sec); border-top: 1px solid var(--pdf-border); padding: 6px 0 0 0; text-align: left; font-style: italic;">
+            * Indicates GST Exempted / Non-Taxable item
+          </td>
+        `;
+        prevTableBody.appendChild(footnoteRow);
+      }
+
       // 4. Calculate Taxes
       const gstRate = settings.gstRate !== undefined ? settings.gstRate : 5;
       const halfRate = gstRate / 2;
-      const cgst = subtotal * (halfRate / 100);
-      const sgst = subtotal * (halfRate / 100);
+      const cgst = taxableSubtotal * (halfRate / 100);
+      const sgst = taxableSubtotal * (halfRate / 100);
       const total = subtotal + cgst + sgst;
 
       prevCgstLabel.textContent = `CGST (${halfRate}%):`;
