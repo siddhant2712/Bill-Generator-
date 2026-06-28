@@ -494,6 +494,81 @@
       }
     }
 
+    @media (max-width: 640px) {
+      .items-table, 
+      .items-table tbody, 
+      .item-row, 
+      .item-row td {
+        display: block;
+        width: 100% !important;
+      }
+      
+      .items-table thead {
+        display: none !important;
+      }
+      
+      .item-row {
+        display: grid !important;
+        grid-template-columns: 30px 1fr 1fr 40px;
+        grid-template-rows: auto auto;
+        gap: 8px 12px;
+        padding: 12px;
+        border: 1px solid var(--border-color);
+        background: rgba(255, 255, 255, 0.015);
+        border-radius: var(--radius-sm);
+        margin-bottom: 12px;
+        align-items: center;
+        box-sizing: border-box;
+      }
+      
+      .item-row td {
+        padding: 0 !important;
+        border: none !important;
+      }
+      
+      /* Checkbox cell */
+      .item-row td:first-child {
+        grid-column: 1;
+        grid-row: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+      }
+      
+      /* Item Name cell */
+      .item-row td:nth-child(2) {
+        grid-column: 2 / span 2;
+        grid-row: 1;
+      }
+      
+      /* Delete button cell */
+      .item-row td:last-child {
+        grid-column: 4;
+        grid-row: 1;
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+      }
+      
+      /* Numeric 1 cell (3rd cell) */
+      .item-row td:nth-child(3) {
+        grid-row: 2;
+        grid-column: 2;
+      }
+      
+      /* Spans across both columns if only 4 cells (Room) */
+      .item-row:not(:has(td:nth-child(5))) td:nth-child(3) {
+        grid-column: 2 / span 2;
+        grid-row: 2;
+      }
+      
+      /* Numeric 2 cell (4th cell - only for Party/Food with 5 cells) */
+      .item-row:has(td:nth-child(5)) td:nth-child(4) {
+        grid-row: 2;
+        grid-column: 3;
+      }
+    }
+
     .preview-outer {
       width: 100%;
       overflow-x: auto;
