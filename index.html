@@ -1194,11 +1194,11 @@
                   <td id="prev-subtotal">₹0.00</td>
                 </tr>
                 <tr>
-                  <td>CGST (2.5%):</td>
+                  <td id="prev-cgst-label">CGST (2.5%):</td>
                   <td id="prev-cgst">₹0.00</td>
                 </tr>
                 <tr>
-                  <td>SGST (2.5%):</td>
+                  <td id="prev-sgst-label">SGST (2.5%):</td>
                   <td id="prev-sgst">₹0.00</td>
                 </tr>
                 <tr class="total-row">
@@ -1269,6 +1269,10 @@
         <input type="text" id="set-gstin" class="input-field" placeholder="Enter Restaurant GST Number">
       </div>
       <div class="form-group" style="margin-bottom: 14px;">
+        <label class="form-label" for="set-gst-rate">GST Tax Slab (%)</label>
+        <input type="number" id="set-gst-rate" class="input-field" value="5" min="0" max="100" step="0.1">
+      </div>
+      <div class="form-group" style="margin-bottom: 14px;">
         <label class="form-label" for="set-location">Location Address</label>
         <input type="text" id="set-location" class="input-field" value="Oakdenganj Road, Meena Bazar, Ballia - 277001">
       </div>
@@ -1314,7 +1318,8 @@
       docType: 'TAX INVOICE',
       gstin: '',
       location: 'Oakdenganj Road, Meena Bazar, Ballia - 277001',
-      phone: '+91 83540 19620 (Rest.) / +91 92142 34342 (Hotel)'
+      phone: '+91 83540 19620 (Rest.) / +91 92142 34342 (Hotel)',
+      gstRate: 5
     };
 
     // DOM ELEMENTS
@@ -1330,6 +1335,7 @@
     const setHotelName = document.getElementById('set-hotel-name');
     const setDocType = document.getElementById('set-doc-type');
     const setGstin = document.getElementById('set-gstin');
+    const setGstRate = document.getElementById('set-gst-rate');
     const setLocation = document.getElementById('set-location');
     const setPhone = document.getElementById('set-phone');
     
@@ -1390,6 +1396,8 @@
     const prevCgst = document.getElementById('prev-cgst');
     const prevSgst = document.getElementById('prev-sgst');
     const prevTotal = document.getElementById('prev-total');
+    const prevCgstLabel = document.getElementById('prev-cgst-label');
+    const prevSgstLabel = document.getElementById('prev-sgst-label');
     const prevTermsList = document.getElementById('prev-terms-list');
 
     // Preview Groups (to hide/show based on active category)
@@ -1435,6 +1443,7 @@
       setHotelName.value = settings.hotelName;
       setDocType.value = settings.docType;
       setGstin.value = settings.gstin;
+      setGstRate.value = settings.gstRate !== undefined ? settings.gstRate : 5;
       setLocation.value = settings.location;
       setPhone.value = settings.phone;
       settingsModal.classList.add('open');
@@ -1448,6 +1457,7 @@
       settings.hotelName = setHotelName.value || 'Mirchi Restaurant & Hotel';
       settings.docType = setDocType.value || 'TAX INVOICE';
       settings.gstin = setGstin.value;
+      settings.gstRate = parseFloat(setGstRate.value) >= 0 ? parseFloat(setGstRate.value) : 5;
       settings.location = setLocation.value || 'Oakdenganj Road, Meena Bazar, Ballia - 277001';
       settings.phone = setPhone.value || '+91 83540 19620 (Rest.) / +91 92142 34342 (Hotel)';
       
@@ -1859,9 +1869,14 @@
       }
 
       // 4. Calculate Taxes
-      const cgst = subtotal * 0.025; // 2.5%
-      const sgst = subtotal * 0.025; // 2.5%
+      const gstRate = settings.gstRate !== undefined ? settings.gstRate : 5;
+      const halfRate = gstRate / 2;
+      const cgst = subtotal * (halfRate / 100);
+      const sgst = subtotal * (halfRate / 100);
       const total = subtotal + cgst + sgst;
+
+      prevCgstLabel.textContent = `CGST (${halfRate}%):`;
+      prevSgstLabel.textContent = `SGST (${halfRate}%):`;
 
       prevSubtotal.textContent = formatCurrency(subtotal);
       prevCgst.textContent = formatCurrency(cgst);
