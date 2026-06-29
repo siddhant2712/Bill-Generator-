@@ -998,9 +998,14 @@
         </div>
         <h1 class="brand-title"><span>Mirchi</span> Restaurant & Hotel</h1>
       </div>
-      <button class="btn btn-secondary btn-icon" id="open-settings-btn" title="Restaurant Settings">
-        <i class="fa-solid fa-gear"></i>
-      </button>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn btn-secondary btn-icon" id="open-instructions-btn" title="मदद / Guide">
+          <i class="fa-regular fa-lightbulb" style="color: var(--primary);"></i>
+        </button>
+        <button class="btn btn-secondary btn-icon" id="open-settings-btn" title="Restaurant Settings">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+      </div>
     </header>
 
     <!-- GRID WRAPPER -->
@@ -1324,6 +1329,74 @@
     <i class="fa-solid fa-eye"></i>
   </button>
 
+  <!-- INSTRUCTIONS / USER GUIDE MODAL (HINDI) -->
+  <div class="modal-overlay" id="instructions-modal">
+    <div class="modal-card" style="max-width: 550px;">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-lightbulb" style="color: var(--primary); margin-right: 8px;"></i> 
+          उपयोगकर्ता मार्गदर्शिका (User Guide)
+        </h3>
+        <button class="modal-close-btn" id="close-instructions-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="modal-body-content" style="max-height: 60vh; overflow-y: auto; padding-right: 6px; font-size: 14px; line-height: 1.6; color: var(--text);">
+        
+        <div style="margin-bottom: 20px; border-left: 3px solid var(--primary); padding-left: 12px; background: rgba(245, 166, 35, 0.05); padding-top: 8px; padding-bottom: 8px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0;">
+          यह गाइड आपको बिल जनरेट करने, सेटिंग्स बदलने और मोबाइल पर प्रीव्यू देखने की पूरी प्रक्रिया समझाती है।
+        </div>
+
+        <div style="margin-bottom: 18px;">
+          <h4 style="color: var(--primary); font-size: 15px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-file-invoice-dollar"></i> 1. बिल कैसे जनरेट करें?
+          </h4>
+          <p style="color: var(--text-secondary);">
+            ऊपर दिए गए तीन टैब में से सही कैटेगरी चुनें: <strong>Party Bill</strong>, <strong>Room Bill</strong>, या <strong>Food Bill</strong>। ग्राहक का विवरण दर्ज करें, फिर नीचे <strong>Add Item</strong> बटन पर क्लिक करके आइटम का नाम, दर और मात्रा भरें। कुल राशि और CGST/SGST टैक्स ऑटो-कैलकुलेट हो जाएंगे।
+          </p>
+        </div>
+
+        <div style="margin-bottom: 18px;">
+          <h4 style="color: var(--primary); font-size: 15px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-sliders"></i> 2. रेस्टोरेंट सेटिंग्स बदलना
+          </h4>
+          <p style="color: var(--text-secondary);">
+            ऊपर दाईं ओर दिए गए <strong>गियर आइकन (<i class="fa-solid fa-gear"></i>)</strong> पर क्लिक करें। यहाँ से आप होटल का नाम, बिल का प्रकार, GSTIN नंबर, पता, मुख्य फ़ोन नंबर और <strong>GST टैक्स स्लैब (%)</strong> बदल सकते हैं। सेव करने के बाद सभी परिवर्तन लाइव प्रीव्यू पर तुरंत दिखने लगेंगे।
+          </p>
+        </div>
+
+        <div style="margin-bottom: 18px;">
+          <h4 style="color: var(--primary); font-size: 15px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-mobile-screen-button"></i> 3. मोबाइल फ़ॉर्मेटिंग और प्रीव्यू
+          </h4>
+          <p style="color: var(--text-secondary);">
+            मोबाइल पर फ़ॉर्म भरते समय, बिल का A4 प्रीव्यू अपने आप छिप जाता है ताकि फ़ॉर्म के इनपुट डिब्बे बड़े और साफ़ दिखें। लाइव प्रीव्यू देखने के लिए नीचे दाईं ओर दिए गए <strong>फ्लोटिंग आई बटन (<i class="fa-solid fa-eye"></i>)</strong> को दबाएं। यह प्रीव्यू स्क्रीन साइज़ के अनुसार ऑटो-स्केल हो जाता है। आप वहाँ से भी PDF डाउनलोड कर सकते हैं।
+          </p>
+        </div>
+
+        <div style="margin-bottom: 18px;">
+          <h4 style="color: var(--primary); font-size: 15px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-ban"></i> 4. टैक्स फ्री (Non-Taxable) आइटम बनाना
+          </h4>
+          <p style="color: var(--text-secondary);">
+            हर आइटम के ठीक सामने एक <strong>टैक्स चेकबॉक्स (Percent % icon)</strong> दिया गया है। अगर कोई आइटम टैक्स-फ्री है, तो उस चेकबॉक्स को अनचेक कर दें। वह आइटम बिल के जोड़ (Subtotal) में तो रहेगा, लेकिन उस पर GST लागू नहीं होगा। बिल पर ऐसे आइटम्स के आगे तारांकन चिह्न (<code>*</code>) दिखाई देगा।
+          </p>
+        </div>
+
+        <div style="margin-bottom: 8px;">
+          <h4 style="color: var(--primary); font-size: 15px; margin-bottom: 6px; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-maximize"></i> 5. A4 फॉन्ट और मार्जिन बदलना
+          </h4>
+          <p style="color: var(--text-secondary);">
+            प्रीव्यू सेक्शन में नीचे <strong>PDF Layout Settings</strong> का एक स्लाइडर ड्रॉअर है। इसे खोलकर आप हेडर साइज़, बॉडी फॉन्ट साइज़,  लाइन स्पेसिंग और टेबल फॉन्ट साइज़ को बदल सकते हैं। इससे बिल हमेशा एक ही पेज में ठीक से फिट रहेगा।
+          </p>
+        </div>
+
+      </div>
+      <div style="display: flex; justify-content: flex-end; margin-top: 24px; border-top: 1px solid var(--border-color); padding-top: 16px;">
+        <button class="btn btn-primary" id="close-instructions-btn-ok" style="padding: 10px 24px;">ठीक है, समझ गया</button>
+      </div>
+    </div>
+  </div>
+
   <!-- RESTAURANT SETTINGS MODAL -->
   <div class="modal-overlay" id="settings-modal">
     <div class="modal-card">
@@ -1405,6 +1478,12 @@
     const closeSettingsBtn = document.getElementById('close-settings-btn');
     const saveSettingsBtn = document.getElementById('save-settings-btn');
     const invoiceNoInput = document.getElementById('invoice-no');
+    
+    // Instructions Modal elements
+    const openInstructionsBtn = document.getElementById('open-instructions-btn');
+    const instructionsModal = document.getElementById('instructions-modal');
+    const closeInstructionsBtn = document.getElementById('close-instructions-btn');
+    const closeInstructionsBtnOk = document.getElementById('close-instructions-btn-ok');
     
     // Settings inputs
     const setHotelName = document.getElementById('set-hotel-name');
@@ -1527,6 +1606,17 @@
     closeSettingsBtn.addEventListener('click', () => {
       settingsModal.classList.remove('open');
     });
+
+    // INSTRUCTIONS MODAL LISTENERS
+    openInstructionsBtn.addEventListener('click', () => {
+      instructionsModal.classList.add('open');
+    });
+
+    const closeInstructions = () => {
+      instructionsModal.classList.remove('open');
+    };
+    closeInstructionsBtn.addEventListener('click', closeInstructions);
+    closeInstructionsBtnOk.addEventListener('click', closeInstructions);
 
     saveSettingsBtn.addEventListener('click', () => {
       settings.hotelName = setHotelName.value || 'Mirchi Restaurant & Hotel';
