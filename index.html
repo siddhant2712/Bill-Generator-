@@ -1133,6 +1133,27 @@
             </div>
           </div>
 
+          <!-- DISCOUNTS & PAYMENTS -->
+          <div class="form-section" style="margin-top: 16px;">
+            <h3 class="form-section-title">
+              <i class="fa-solid fa-calculator" style="color: var(--primary);"></i> Discounts & Payments
+            </h3>
+            <div class="form-grid two-cols">
+              <div class="form-group">
+                <label class="form-label" for="bill-discount">Discount (%)</label>
+                <input type="number" id="bill-discount" class="input-field" value="0" min="0" max="100" step="0.1" placeholder="Enter discount %">
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="payment-mode">Payment Mode</label>
+                <select id="payment-mode" class="input-field" style="background-color: var(--input-bg); color: var(--text); border: 1px solid var(--border-color); cursor: pointer;">
+                  <option value="Cash">Cash</option>
+                  <option value="UPI" selected>UPI (GPay/PhonePe/Paytm)</option>
+                  <option value="Card">Credit/Debit Card</option>
+                  <option value="Net Banking">Net Banking</option>
+                </select>
+              </div>
+            </div>
+          </div>
         </form>
 
         <!-- PDF TEXT FORMATTING PANEL (COLLAPSIBLE ACCORDION) -->
@@ -1242,6 +1263,10 @@
                   <span class="label">Invoice Date</span>
                   <span class="value" id="prev-invoice-date">-</span>
                 </div>
+                <div class="inv-detail-item">
+                  <span class="label">Payment Mode</span>
+                  <span class="value" id="prev-payment-mode">UPI</span>
+                </div>
                 <div class="inv-detail-item" id="prev-check-in-group">
                   <span class="label">Check-In Datetime</span>
                   <span class="value" id="prev-check-in">-</span>
@@ -1273,6 +1298,10 @@
                   <td>Subtotal:</td>
                   <td id="prev-subtotal">₹0.00</td>
                 </tr>
+                <tr id="prev-discount-row" style="display: none; color: var(--danger);">
+                  <td id="prev-discount-label">Discount (0%):</td>
+                  <td id="prev-discount">₹0.00</td>
+                </tr>
                 <tr>
                   <td id="prev-cgst-label">CGST (2.5%):</td>
                   <td id="prev-cgst">₹0.00</td>
@@ -1286,6 +1315,11 @@
                   <td id="prev-total">₹0.00</td>
                 </tr>
               </table>
+            </div>
+
+            <!-- Amount in Words -->
+            <div id="prev-amount-in-words" style="font-size: calc(var(--pdf-body-size) - 2px); font-weight: 600; color: var(--pdf-text); margin-top: 10px; border-bottom: 1px dashed var(--pdf-border); padding-bottom: 6px; text-align: left;">
+              Amount in Words: <span style="font-weight: 500; font-style: italic; color: var(--pdf-text-sec);" id="prev-words-text">Rupees Zero Only</span>
             </div>
 
             <!-- Terms & Conditions Section -->
@@ -1502,6 +1536,8 @@
     const checkOutInput = document.getElementById('check-out');
     const roomNoInput = document.getElementById('room-no');
     const roomChargeInput = document.getElementById('room-charge');
+    const billDiscountInput = document.getElementById('bill-discount');
+    const paymentModeInput = document.getElementById('payment-mode');
 
     // Date picker elements
     const invoiceDateInput = document.getElementById('invoice-date');
@@ -1553,6 +1589,11 @@
     const prevCgstLabel = document.getElementById('prev-cgst-label');
     const prevSgstLabel = document.getElementById('prev-sgst-label');
     const prevTermsList = document.getElementById('prev-terms-list');
+    const prevDiscountRow = document.getElementById('prev-discount-row');
+    const prevDiscountLabel = document.getElementById('prev-discount-label');
+    const prevDiscount = document.getElementById('prev-discount');
+    const prevPaymentMode = document.getElementById('prev-payment-mode');
+    const prevWordsText = document.getElementById('prev-words-text');
 
     // Preview Groups (to hide/show based on active category)
     const prevPhoneGroup = document.getElementById('prev-phone-group');
@@ -1872,10 +1913,14 @@
     // INPUT CHANGE EVENTS ON FORM FOR LIVE UPDATES
     const formFields = [
       guestNameInput, guestPhoneInput, guestCompanyInput, guestGstInput,
-      checkInInput, checkOutInput, roomNoInput, roomChargeInput, invoiceNoInput
+      checkInInput, checkOutInput, roomNoInput, roomChargeInput, invoiceNoInput,
+      billDiscountInput, paymentModeInput
     ];
     formFields.forEach(field => {
       field.addEventListener('input', () => {
+        updateLivePreview();
+      });
+      field.addEventListener('change', () => {
         updateLivePreview();
       });
     });
@@ -1907,6 +1952,38 @@
       const formattedHours = String(hours).padStart(2, '0');
       
       return `${dd}/${mm}/${yyyy} ${formattedHours}:${minutes} ${ampm}`;
+    }
+
+    // NUMBER TO WORDS (INDIAN SYSTEM) UTILITY
+    function numberToWords(amount) {
+      const fraction = Math.round((amount % 1) * 100);
+      let whole = Math.floor(amount);
+      
+      let words = "";
+      
+      if (whole > 0) {
+        words += convertNumber(whole) + " Rupees";
+      }
+      
+      if (fraction > 0) {
+        if (whole > 0) words += " and ";
+        words += convertNumber(fraction) + " Paise";
+      }
+      
+      return words ? words + " Only" : "Zero Rupees Only";
+    }
+
+    function convertNumber(num) {
+      const ones = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", 
+                    "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+      const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+      
+      if (num < 20) return ones[num];
+      if (num < 100) return tens[Math.floor(num / 10)] + (num % 10 ? " " + ones[num % 10] : "");
+      if (num < 1000) return ones[Math.floor(num / 100)] + " Hundred" + (num % 100 ? " and " + convertNumber(num % 100) : "");
+      if (num < 100000) return convertNumber(Math.floor(num / 1000)) + " Thousand" + (num % 1000 ? " " + convertNumber(num % 1000) : "");
+      if (num < 10000000) return convertNumber(Math.floor(num / 100000)) + " Lakh" + (num % 100000 ? " " + convertNumber(num % 100000) : "");
+      return convertNumber(Math.floor(num / 10000000)) + " Crore" + (num % 10000000 ? " " + convertNumber(num % 10000000) : "");
     }
 
     // CORE CALCULATION ENGINE AND PREVIEW UPDATE
@@ -2086,20 +2163,38 @@
         prevTableBody.appendChild(footnoteRow);
       }
 
-      // 4. Calculate Taxes
+      // 4. Calculate Discounts & Taxes
+      const discountPct = parseFloat(billDiscountInput.value) || 0;
+      const discountVal = subtotal * (discountPct / 100);
+      
+      const subtotalAfterDiscount = subtotal - discountVal;
+      const taxableSubtotalAfterDiscount = taxableSubtotal * (1 - discountPct / 100);
+
       const gstRate = settings.gstRate !== undefined ? settings.gstRate : 5;
       const halfRate = gstRate / 2;
-      const cgst = taxableSubtotal * (halfRate / 100);
-      const sgst = taxableSubtotal * (halfRate / 100);
-      const total = subtotal + cgst + sgst;
+      const cgst = taxableSubtotalAfterDiscount * (halfRate / 100);
+      const sgst = taxableSubtotalAfterDiscount * (halfRate / 100);
+      const total = subtotalAfterDiscount + cgst + sgst;
+
+      prevSubtotal.textContent = formatCurrency(subtotal);
+
+      if (discountPct > 0) {
+        prevDiscountRow.style.display = 'table-row';
+        prevDiscountLabel.textContent = `Discount (${discountPct}%):`;
+        prevDiscount.textContent = `-${formatCurrency(discountVal)}`;
+      } else {
+        prevDiscountRow.style.display = 'none';
+      }
 
       prevCgstLabel.textContent = `CGST (${halfRate}%):`;
       prevSgstLabel.textContent = `SGST (${halfRate}%):`;
-
-      prevSubtotal.textContent = formatCurrency(subtotal);
       prevCgst.textContent = formatCurrency(cgst);
       prevSgst.textContent = formatCurrency(sgst);
       prevTotal.textContent = formatCurrency(total);
+
+      // 4.1 Update Payment Mode and Amount in Words
+      prevPaymentMode.textContent = paymentModeInput.value;
+      prevWordsText.textContent = numberToWords(total);
 
       // 5. Auto Generate Terms & Conditions
       let termsHtml = '';
